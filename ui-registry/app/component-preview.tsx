@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { TerminalShowcase } from "./terminal-showcase"
 
 type PreviewProps = { name: string }
 const options = ["React", "Vue", "Svelte"]
@@ -80,7 +81,7 @@ export function ComponentPreview({ name }: PreviewProps) {
     case "ai-plan": case "ai-queue": case "ai-task": return panel(<div className="demo-stack"><strong>Implementation plan</strong>{items.map((it,i)=><label className="demo-check" key={it}><input type="checkbox" checked={i<count} onChange={()=>setCount(i<count ? i : i+1)}/>{it}</label>)}<button className="demo-btn outline" onClick={()=>setCount((count+1)%4)}>Advance step</button></div>)
     case "ai-file-tree": return panel(<pre className="demo-tree">src/{"\n"}  components/{"\n"}    button.tsx{"\n"}    card.tsx{"\n"}  app.tsx</pre>)
     case "ai-tool": return panel(<><strong>Tool call · read_file</strong><pre className="demo-tree">{'{ "path": "src/app.tsx" }'}</pre>{pill("Completed")}</>)
-    case "ai-terminal": return panel(<><strong>Terminal</strong><pre className="demo-tree">$ npm run build{"\n"}✓ Compiled successfully</pre></>)
+    case "ai-terminal": return <TerminalShowcase />
     case "ai-reasoning": return <div className="demo-stack">{trigger("Reasoning summary ▾")}{open && panel(<p>Reviewing available components and choosing a simple implementation.</p>)}</div>
     case "ai-sources": case "ai-inline-citation": return <div className="demo-stack"><strong>Sources</strong><a href="https://ui.shadcn.com/" target="_blank" rel="noreferrer">shadcn/ui documentation ↗</a></div>
     case "ai-stack-trace": return panel(<><strong>Build failed</strong><pre className="demo-tree">Error: Example exception{"\n"}  at App (src/app.tsx:12)</pre></>)
