@@ -34,8 +34,12 @@ jobs:
       - run: npm run registry:build
 
       - run: npm run examples:sync
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - run: npm run docs:sync
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - run: npm run build
         env:
