@@ -25,7 +25,7 @@ async function request(url) {
   let error
   for (let retry=0;retry<3;retry++) {
     try {
-      const res = await fetch(url, { headers: { "User-Agent": "pico-docs-sync" }, signal: AbortSignal.timeout(25000) })
+      const res = await fetch(url, { headers: { "User-Agent": "pico-docs-sync", ...(process.env.GITHUB_TOKEN && url.startsWith("https://api.github.com/") ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) }, signal: AbortSignal.timeout(25000) })
       if (!res.ok) throw new Error(`${res.status} ${url}`)
       return res
     } catch (e) { error=e; await new Promise(resolve=>setTimeout(resolve,400*(retry+1))) }
