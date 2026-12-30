@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-counter",
+  "title": "Use Counter",
+  "description": "A small counter hook with increment, decrement and reset.",
+  "files": [
+    {
+      "path": "registry/default/use-counter.ts",
+      "content": "import * as React from \"react\"\n\nexport function useCounter(initial = 0) {\n  const [count, setCount] = React.useState(initial)\n\n  return {\n    count,\n    increment: () => setCount((c) => c + 1),\n    decrement: () => setCount((c) => c - 1),\n    reset: () => setCount(initial),\n  }\n}\n",
+      "type": "registry:hook"
+    }
+  ],
+  "categories": [
+    "Hooks"
+  ],
+  "type": "registry:hook"
+}

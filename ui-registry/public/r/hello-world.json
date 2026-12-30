@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hello-world",
+  "title": "Hello World",
+  "description": "A simple hello world component that renders the button item.",
+  "registryDependencies": [
+    "@pico/button"
+  ],
+  "files": [
+    {
+      "path": "registry/default/hello-world/hello-world.tsx",
+      "content": "import { Button } from \"@/registry/default/ui/button\"\n\nexport function HelloWorld() {\n  return (\n    <div className=\"flex flex-col items-center gap-4\">\n      <h1 className=\"text-2xl font-bold\">Hello World</h1>\n      <Button>Click me</Button>\n    </div>\n  )\n}\n",
+      "type": "registry:component"
+    }
+  ],
+  "categories": [
+    "Examples"
+  ],
+  "type": "registry:block"
+}
