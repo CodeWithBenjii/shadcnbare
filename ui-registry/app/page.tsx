@@ -37,6 +37,64 @@ npx shadcn@latest add @${registry.name}/sidebar`}</code>
         <a href="r/registry.json">r/registry.json</a>.
       </p>
 
+      <h2>Registry item example</h2>
+      <p>
+        Each object in the root registry&apos;s <code>items</code> array
+        describes one installable component, hook, utility or block. This
+        example is the Button item from the catalog:
+      </p>
+      <pre>
+        <code>{`{
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "Button component with multiple variants.",
+  "categories": ["Form & Input"],
+  "dependencies": [
+    "cn",
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ui/button.tsx",
+      "type": "registry:ui"
+    }
+  ]
+}`}</code>
+      </pre>
+      <ul>
+        <li>
+          <code>name</code> is the item identifier used in the install command.
+        </li>
+        <li>
+          <code>type</code> tells the registry what kind of item this is, such
+          as <code>registry:ui</code>, <code>registry:hook</code> or{" "}
+          <code>registry:block</code>.
+        </li>
+        <li>
+          <code>title</code>, <code>description</code> and{" "}
+          <code>categories</code> provide the item&apos;s human-readable
+          information and catalog grouping.
+        </li>
+        <li>
+          <code>dependencies</code> lists npm packages or local aliases required
+          by the item. <code>registryDependencies</code> can list other items
+          from this registry.
+        </li>
+        <li>
+          <code>files</code> lists the source files to install. Each file has a
+          path and type; an optional <code>target</code> can set its destination
+          in the consuming project.
+        </li>
+      </ul>
+      <p className="muted">
+        Optional fields such as <code>registryDependencies</code>,{" "}
+        <code>target</code>, and <code>categories</code> are only needed when
+        they apply. See the full catalog JSON for the exact entries shipped by
+        this registry.
+      </p>
+
       <h2>Vite setup</h2>
       <p>
         These are the Base UI components (style <code>base-nova</code>). They
