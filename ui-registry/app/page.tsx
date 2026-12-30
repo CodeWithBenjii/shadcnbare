@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import registry from "@/registry.json"
 import { ComponentPreview, hasPreview } from "./component-preview"
 import { OfficialExamples } from "./official-examples"
+import { OfficialDocumentation } from "./official-documentation"
 
 type Item = { name: string; type: string; title?: string; description?: string; categories?: string[]; dependencies?: string[]; registryDependencies?: string[]; files?: { path: string; type: string; target?: string }[] }
 const items: Item[] = registry.items
@@ -84,11 +85,12 @@ export default function DocsPage() {
           {item.name === "ai-terminal" && <OfficialExamples component={item.name} />}
           <section><h2>Installation</h2><p>Add this component to a React project configured for the Pico registry.</p><Code value={install} onCopy={()=>copy(install,"install")} copied={copied==="install"}/><details><summary>First time using this registry?</summary><p>Run this command in your React + Vite application before installing items:</p><Code value={register} onCopy={()=>copy(register,"register")} copied={copied==="register"}/></details></section>
           <section><h2>Registry metadata</h2><div className="properties"><div><strong>Package type</strong><code>{item.type}</code></div><div><strong>Source</strong><code>{item.files?.[0]?.path ?? "—"}</code></div><div><strong>Dependencies</strong><span>{item.dependencies?.join(", ") || "None declared"}</span></div><div><strong>Registry dependencies</strong><span>{item.registryDependencies?.join(", ") || "None declared"}</span></div></div></section>
+          <OfficialDocumentation component={item.name} />
           <section><h2>Source and configuration</h2><p>The published item manifest is available directly as JSON. It describes the actual files and dependencies installed by the shadcn CLI.</p><div className="doc-links"><a href={`${basePath}/r/${item.name}.json`} target="_blank" rel="noreferrer">Open published JSON ↗</a><a href={source} target="_blank" rel="noreferrer">Browse TypeScript source ↗</a></div></section>
           <div className="end-note">Built for React + Vite · Published using GitHub Pages</div>
         </>}
       </main>
-      <aside className="right-rail"><div className="right-rail-inner"><strong>On this page</strong>{(gettingStarted?["Create a React + Vite app","Initialize shadcn","Register Pico","Install components"]:["Official shadcn examples","Local illustration","Installation","Registry metadata","Source and configuration"]).map(t=><span key={t}>{t}</span>)}<div className="rail-card"><strong>Vanilla React</strong><p>Component consumers can use Vite, React Router or other React tooling. A Next.js runtime is not required.</p></div></div></aside>
+      <aside className="right-rail"><div className="right-rail-inner"><strong>On this page</strong>{(gettingStarted?["Create a React + Vite app","Initialize shadcn","Register Pico","Install components"]:["Official shadcn examples","Installation","Documentation & API","Registry metadata","Source and configuration"]).map(t=><span key={t}>{t}</span>)}<div className="rail-card"><strong>Vanilla React</strong><p>Component consumers can use Vite, React Router or other React tooling. A Next.js runtime is not required.</p></div></div></aside>
     </div>
   </div>
 }
