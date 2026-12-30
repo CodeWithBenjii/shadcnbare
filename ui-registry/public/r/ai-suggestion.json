@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ai-suggestion",
+  "title": "Suggestion",
+  "description": "A short prompt you can send to the agent in one click.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "@pico/bubble",
+    "@pico/button",
+    "@pico/input-group",
+    "@pico/message"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ai-elements/suggestion.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { ArrowUpIcon, PlusIcon } from \"lucide-react\"\n\nimport { Bubble, BubbleContent } from \"@/registry/default/ui/bubble\"\nimport { Button } from \"@/registry/default/ui/button\"\nimport {\n  InputGroup,\n  InputGroupAddon,\n  InputGroupButton,\n  InputGroupTextarea,\n} from \"@/registry/default/ui/input-group\"\nimport { Message, MessageContent } from \"@/registry/default/ui/message\"\n\nconst suggestions = [\n  \"Add a dark mode toggle\",\n  \"Fix the failing build\",\n  \"Write tests for the form\",\n  \"Upgrade to Next.js 16\",\n  \"Add a loading state\",\n  \"Find unused dependencies\",\n]\n\nconst replies: Record<string, string> = {\n  \"Add a dark mode toggle\":\n    \"Added a ModeToggle to the site header. It calls setTheme from next-themes.\",\n  \"Fix the failing build\":\n    \"The build failed on a missing import in app/page.tsx. I added it and the build passes.\",\n  \"Write tests for the form\":\n    \"Added four tests in signup-form.test.tsx. They cover the empty, invalid and valid states.\",\n  \"Upgrade to Next.js 16\":\n    \"Ran the codemod and bumped next to 16. Two routes needed async params, so I updated them.\",\n  \"Add a loading state\":\n    \"Added a loading.tsx to the dashboard route. It shows skeletons while the data loads.\",\n  \"Find unused dependencies\":\n    \"Three packages are not imported anywhere: lodash, moment and classnames. Should I remove them?\",\n}\n\nexport function SuggestionDemo() {\n  const [text, setText] = React.useState(\"\")\n  const [turn, setTurn] = React.useState<{\n    prompt: string\n    reply: string\n  } | null>(null)\n  const formRef = React.useRef<HTMLFormElement>(null)\n  const canSend = text.trim().length > 0\n\n  function send(prompt: string) {\n    setTurn({\n      prompt,\n      reply:\n        replies[prompt] ?? \"This demo only knows the suggestions. Pick one.\",\n    })\n    setText(\"\")\n  }\n\n  function onSubmit(event: React.FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    if (!canSend) {\n      return\n    }\n\n    send(text.trim())\n  }\n\n  return (\n    <div className=\"mx-auto flex w-full max-w-lg flex-col gap-6 py-6 text-sm\">\n      {turn && (\n        <div className=\"flex flex-col gap-4\">\n          <Message align=\"end\">\n            <MessageContent>\n              <Bubble align=\"end\" variant=\"muted\">\n                <BubbleContent>{turn.prompt}</BubbleContent>\n              </Bubble>\n            </MessageContent>\n          </Message>\n          <Message>\n            <MessageContent>\n              <p>{turn.reply}</p>\n            </MessageContent>\n          </Message>\n        </div>\n      )}\n      <div className=\"flex flex-col gap-2\">\n        <div className=\"flex scroll-fade-x scrollbar-none gap-2 overflow-x-auto overscroll-x-contain\">\n          {suggestions.map((suggestion) => (\n            <Button\n              key={suggestion}\n              variant=\"outline\"\n              size=\"sm\"\n              className=\"shrink-0\"\n              onClick={() => send(suggestion)}\n            >\n              {suggestion}\n            </Button>\n          ))}\n        </div>\n        <form ref={formRef} onSubmit={onSubmit}>\n          <InputGroup>\n            <InputGroupTextarea\n              value={text}\n              onChange={(event) => setText(event.target.value)}\n              placeholder=\"Ask the agent to change your code...\"\n              onKeyDown={(event) => {\n                if (event.key === \"Enter\" && !event.shiftKey) {\n                  event.preventDefault()\n                  formRef.current?.requestSubmit()\n                }\n              }}\n              className=\"p-3\"\n            />\n            <InputGroupAddon align=\"block-end\">\n              <InputGroupButton\n                size=\"icon-sm\"\n                variant=\"outline\"\n                className=\"rounded-full\"\n                aria-label=\"Attach files\"\n              >\n                <PlusIcon />\n              </InputGroupButton>\n              <InputGroupButton\n                type=\"submit\"\n                size=\"icon-sm\"\n                variant=\"default\"\n                className=\"ml-auto rounded-full\"\n                disabled={!canSend}\n                aria-label=\"Send\"\n              >\n                <ArrowUpIcon />\n              </InputGroupButton>\n            </InputGroupAddon>\n          </InputGroup>\n        </form>\n      </div>\n    </div>\n  )\n}\n\n",
+      "type": "registry:component",
+      "target": "@components/ai-elements/suggestion.tsx"
+    }
+  ],
+  "categories": [
+    "AI Elements"
+  ],
+  "type": "registry:block"
+}

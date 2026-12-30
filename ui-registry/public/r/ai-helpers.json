@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ai-helpers",
+  "title": "AI Helpers",
+  "description": "Mock chat helper used by the AI Elements components.",
+  "dependencies": [
+    "@shadcn/helpers",
+    "ai"
+  ],
+  "files": [
+    {
+      "path": "registry/default/lib/ai.ts",
+      "content": "import type { UIMessage } from \"ai\"\n\nexport * from \"@shadcn/helpers/ai-sdk\"\n\nexport function getMessageText(message: Pick<UIMessage, \"parts\">) {\n  return message.parts.reduce(\n    (text, part) => (part.type === \"text\" ? text + part.text : text),\n    \"\"\n  )\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "categories": [
+    "AI"
+  ],
+  "type": "registry:lib"
+}

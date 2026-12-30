@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ai-message",
+  "title": "Message",
+  "description": "One turn. The person's message, and the agent's reply with its actions.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "@pico/bubble",
+    "@pico/button",
+    "@pico/markdown",
+    "@pico/message",
+    "@pico/tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ai-elements/message.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport {\n  CheckIcon,\n  CopyIcon,\n  PencilIcon,\n  RefreshCcwIcon,\n  ThumbsDownIcon,\n  ThumbsUpIcon,\n} from \"lucide-react\"\n\nimport { Markdown } from \"@/registry/default/markdown/markdown\"\nimport { Bubble, BubbleContent } from \"@/registry/default/ui/bubble\"\nimport { Button } from \"@/registry/default/ui/button\"\nimport {\n  Message,\n  MessageContent,\n  MessageFooter,\n} from \"@/registry/default/ui/message\"\nimport {\n  Tooltip,\n  TooltipContent,\n  TooltipTrigger,\n} from \"@/registry/default/ui/tooltip\"\n\nconst reply = `Install Dialog, then open it from the gear button in \\`site-header.tsx\\`.\n\n\\`\\`\\`bash\nnpx shadcn@latest add dialog\n\\`\\`\\`\n\nWrap the button in a \\`DialogTrigger\\` and put the settings form in \\`DialogContent\\`. Focus moves into the dialog when it opens, and **Esc** closes it.`\n\nexport function MessagePattern() {\n  const [copied, setCopied] = React.useState(false)\n  const [feedback, setFeedback] = React.useState<\"like\" | \"dislike\" | null>(\n    null\n  )\n\n  React.useEffect(() => {\n    if (!copied) {\n      return\n    }\n\n    const timeout = setTimeout(() => setCopied(false), 2000)\n    return () => clearTimeout(timeout)\n  }, [copied])\n\n  return (\n    <div className=\"mx-auto flex w-full max-w-md flex-col gap-8 py-6 text-sm\">\n      <Message align=\"end\">\n        <MessageContent className=\"gap-2\">\n          <Bubble align=\"end\" variant=\"muted\">\n            <BubbleContent>\n              How do I add a settings dialog? It should open from the gear icon\n              in the header.\n            </BubbleContent>\n          </Bubble>\n          <MessageFooter>\n            <MessageAction label=\"Copy\">\n              <CopyIcon />\n            </MessageAction>\n            <MessageAction label=\"Edit\">\n              <PencilIcon />\n            </MessageAction>\n          </MessageFooter>\n        </MessageContent>\n      </Message>\n      <Message>\n        <MessageContent className=\"gap-2\">\n          <Markdown>{reply}</Markdown>\n          <MessageFooter className=\"px-0\">\n            <MessageAction\n              label={copied ? \"Copied\" : \"Copy\"}\n              onClick={() => {\n                navigator.clipboard.writeText(reply)\n                setCopied(true)\n              }}\n            >\n              {copied ? <CheckIcon /> : <CopyIcon />}\n            </MessageAction>\n            <MessageAction\n              label=\"Good response\"\n              aria-pressed={feedback === \"like\"}\n              onClick={() => setFeedback(feedback === \"like\" ? null : \"like\")}\n            >\n              <ThumbsUpIcon\n                className={feedback === \"like\" ? \"fill-current\" : undefined}\n              />\n            </MessageAction>\n            <MessageAction\n              label=\"Bad response\"\n              aria-pressed={feedback === \"dislike\"}\n              onClick={() =>\n                setFeedback(feedback === \"dislike\" ? null : \"dislike\")\n              }\n            >\n              <ThumbsDownIcon\n                className={feedback === \"dislike\" ? \"fill-current\" : undefined}\n              />\n            </MessageAction>\n            <MessageAction label=\"Retry\">\n              <RefreshCcwIcon />\n            </MessageAction>\n          </MessageFooter>\n        </MessageContent>\n      </Message>\n    </div>\n  )\n}\n\nfunction MessageAction({\n  label,\n  children,\n  ...props\n}: React.ComponentProps<typeof Button> & { label: string }) {\n  return (\n    <Tooltip>\n      <TooltipTrigger\n        render={\n          <Button\n            variant=\"ghost\"\n            size=\"icon-sm\"\n            aria-label={label}\n            {...props}\n          />\n        }\n      >\n        {children}\n      </TooltipTrigger>\n      <TooltipContent>\n        <p>{label}</p>\n      </TooltipContent>\n    </Tooltip>\n  )\n}\n\n",
+      "type": "registry:component",
+      "target": "@components/ai-elements/message.tsx"
+    }
+  ],
+  "categories": [
+    "AI Elements"
+  ],
+  "type": "registry:block"
+}

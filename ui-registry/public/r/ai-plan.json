@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ai-plan",
+  "title": "Plan",
+  "description": "Displays the steps the agent plans to take, and how far it has got.",
+  "dependencies": [
+    "@ai-sdk/react",
+    "ai",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "@pico/ai-helpers",
+    "@pico/bubble",
+    "@pico/button",
+    "@pico/message",
+    "@pico/trace"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ai-elements/plan.tsx",
+      "content": "\"use client\"\n\nimport { useChat } from \"@ai-sdk/react\"\nimport type { UIMessage } from \"ai\"\nimport {\n  CircleCheckIcon,\n  CircleDotIcon,\n  CircleIcon,\n  RouteIcon,\n} from \"lucide-react\"\n\nimport { createChat, getMessageText } from \"@/registry/default/lib/ai\"\nimport { Bubble, BubbleContent } from \"@/registry/default/ui/bubble\"\nimport { Button } from \"@/registry/default/ui/button\"\nimport { Message, MessageContent } from \"@/registry/default/ui/message\"\nimport {\n  Trace,\n  TraceCollapsible,\n  TraceCollapsibleContent,\n  TraceCollapsibleTrigger,\n  TraceDescription,\n  TraceIcon,\n  TraceLine,\n  TraceTitle,\n} from \"@/registry/default/ui/trace\"\n\ntype ChatMessage = UIMessage<\n  unknown,\n  {\n    plan: {\n      title: string\n      steps: { title: string; status: \"done\" | \"running\" | \"pending\" }[]\n    }\n  }\n>\n\ntype PlanPart = Extract<ChatMessage[\"parts\"][number], { type: \"data-plan\" }>\n\nconst STEPS = [\n  \"Install @base-ui/react\",\n  \"Replace the Radix imports\",\n  \"Rename asChild to render\",\n  \"Run the type checker\",\n]\n\nfunction planAt(current: number) {\n  return {\n    title: \"Plan: migrate to Base UI\",\n    steps: STEPS.map((title, index) => ({\n      title,\n      status:\n        index < current ? \"done\" : index === current ? \"running\" : \"pending\",\n    })),\n  } satisfies PlanPart[\"data\"]\n}\n\nconst chat = createChat<ChatMessage>()\n  .user(\"Migrate the dialog components to Base UI.\")\n  .assistant(({ writer }) => {\n    STEPS.forEach((_, index) => {\n      writer\n        .data({ type: \"data-plan\", id: \"plan\", data: planAt(index) })\n        .sleep(1200)\n    })\n    writer.data({ type: \"data-plan\", id: \"plan\", data: planAt(STEPS.length) })\n    writer.text(\"Migrated Dialog and AlertDialog. The type checker passes.\")\n  })\n\nconst transcript = chat.get()\nconst [question] = chat.get(1)\nconst transport = chat.transport({ delayMs: 20 })\n\nfunction PlanRow({\n  plan,\n  streaming,\n}: {\n  plan: PlanPart[\"data\"]\n  streaming: boolean\n}) {\n  const done = plan.steps.filter((step) => step.status === \"done\").length\n  const running = streaming && done < plan.steps.length\n\n  return (\n    <TraceCollapsible defaultOpen>\n      <TraceCollapsibleTrigger>\n        <TraceLine status={running ? \"running\" : undefined}>\n          <TraceIcon>\n            <RouteIcon />\n          </TraceIcon>\n          <TraceTitle>{plan.title}</TraceTitle>\n          <TraceDescription>\n            {done} of {plan.steps.length} done\n          </TraceDescription>\n        </TraceLine>\n      </TraceCollapsibleTrigger>\n      <TraceCollapsibleContent>\n        <Trace>\n          {plan.steps.map((step) => (\n            <TraceLine\n              key={step.title}\n              status={\n                step.status === \"pending\"\n                  ? \"pending\"\n                  : streaming && step.status === \"running\"\n                    ? \"running\"\n                    : undefined\n              }\n            >\n              <TraceIcon>\n                {step.status === \"done\" ? (\n                  <CircleCheckIcon />\n                ) : step.status === \"running\" ? (\n                  <CircleDotIcon />\n                ) : (\n                  <CircleIcon />\n                )}\n              </TraceIcon>\n              <TraceTitle>{step.title}</TraceTitle>\n            </TraceLine>\n          ))}\n        </Trace>\n      </TraceCollapsibleContent>\n    </TraceCollapsible>\n  )\n}\n\nexport function PlanDemo() {\n  const { messages, sendMessage, setMessages, status } = useChat({\n    messages: transcript,\n    transport,\n  })\n  const busy = status === \"submitted\" || status === \"streaming\"\n\n  return (\n    <div className=\"flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm\">\n      {messages.map((message) => {\n        if (message.role === \"user\") {\n          return (\n            <Message key={message.id} align=\"end\">\n              <MessageContent>\n                <Bubble align=\"end\" variant=\"muted\">\n                  <BubbleContent>{getMessageText(message)}</BubbleContent>\n                </Bubble>\n              </MessageContent>\n            </Message>\n          )\n        }\n\n        const streaming = busy && message === messages.at(-1)\n        const plan = message.parts.find((part) => part.type === \"data-plan\")\n        const text = getMessageText(message)\n\n        return (\n          <Message key={message.id}>\n            <MessageContent className=\"gap-4\">\n              {plan && (\n                <Trace>\n                  <PlanRow plan={plan.data} streaming={streaming} />\n                </Trace>\n              )}\n              {text && <p>{text}</p>}\n            </MessageContent>\n          </Message>\n        )\n      })}\n      {!busy && (\n        <Button\n          variant=\"outline\"\n          size=\"sm\"\n          className=\"mt-auto self-start\"\n          onClick={() => {\n            setMessages([])\n            sendMessage(question)\n          }}\n        >\n          Replay\n        </Button>\n      )}\n    </div>\n  )\n}\n\n",
+      "type": "registry:component",
+      "target": "@components/ai-elements/plan.tsx"
+    }
+  ],
+  "categories": [
+    "AI Elements"
+  ],
+  "type": "registry:block"
+}

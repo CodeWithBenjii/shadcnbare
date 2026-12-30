@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ai-context",
+  "title": "Context",
+  "description": "How much of the context window the conversation has used.",
+  "registryDependencies": [
+    "@pico/button",
+    "@pico/hover-card",
+    "@pico/progress"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ai-elements/context.tsx",
+      "content": "\"use client\"\n\nimport { Button } from \"@/registry/default/ui/button\"\nimport {\n  HoverCard,\n  HoverCardContent,\n  HoverCardTrigger,\n} from \"@/registry/default/ui/hover-card\"\nimport { Progress } from \"@/registry/default/ui/progress\"\n\nconst usage = {\n  input: 8420,\n  output: 1260,\n  reasoning: 980,\n  limit: 128000,\n}\n\nconst used = usage.input + usage.output + usage.reasoning\nconst percent = Math.round((used / usage.limit) * 100)\n\nfunction formatTokens(value: number) {\n  if (value < 1000) {\n    return String(value)\n  }\n\n  return `${(value / 1000).toFixed(1).replace(/\\.0$/, \"\")}k`\n}\n\nconst rows = [\n  { label: \"Input\", value: usage.input },\n  { label: \"Output\", value: usage.output },\n  { label: \"Reasoning\", value: usage.reasoning },\n]\n\nexport function ContextDemo() {\n  return (\n    <div className=\"flex justify-center py-12\">\n      <HoverCard>\n        <HoverCardTrigger\n          delay={10}\n          closeDelay={100}\n          render={<Button variant=\"outline\" size=\"sm\" />}\n        >\n          {percent}% context\n        </HoverCardTrigger>\n        <HoverCardContent className=\"flex w-64 flex-col gap-3\">\n          <div className=\"flex items-center justify-between gap-3 text-sm\">\n            <span className=\"font-medium\">Context</span>\n            <span className=\"text-muted-foreground\">\n              {formatTokens(used)} / {formatTokens(usage.limit)}\n            </span>\n          </div>\n          <Progress value={percent} aria-label=\"Context used\" />\n          <div className=\"flex flex-col gap-1 text-sm\">\n            {rows.map((row) => (\n              <div key={row.label} className=\"flex justify-between gap-3\">\n                <span className=\"text-muted-foreground\">{row.label}</span>\n                <span>{formatTokens(row.value)}</span>\n              </div>\n            ))}\n          </div>\n        </HoverCardContent>\n      </HoverCard>\n    </div>\n  )\n}\n\n",
+      "type": "registry:component",
+      "target": "@components/ai-elements/context.tsx"
+    }
+  ],
+  "categories": [
+    "AI Elements"
+  ],
+  "type": "registry:block"
+}

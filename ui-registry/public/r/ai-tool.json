@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ai-tool",
+  "title": "Tool",
+  "description": "Displays a tool call the agent makes, from input to output.",
+  "dependencies": [
+    "@ai-sdk/react",
+    "ai",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "@pico/ai-helpers",
+    "@pico/bubble",
+    "@pico/button",
+    "@pico/code-block",
+    "@pico/message",
+    "@pico/trace"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ai-elements/tool.tsx",
+      "content": "\"use client\"\n\nimport { useChat } from \"@ai-sdk/react\"\nimport type { UIDataTypes, UIMessage } from \"ai\"\nimport { TerminalIcon } from \"lucide-react\"\n\nimport { createChat, getMessageText } from \"@/registry/default/lib/ai\"\nimport { Bubble, BubbleContent } from \"@/registry/default/ui/bubble\"\nimport { Button } from \"@/registry/default/ui/button\"\nimport { CodeBlock, CodeBlockContent } from \"@/registry/default/ui/code-block\"\nimport { Message, MessageContent } from \"@/registry/default/ui/message\"\nimport {\n  Trace,\n  TraceCollapsible,\n  TraceCollapsibleContent,\n  TraceCollapsibleTrigger,\n  TraceIcon,\n  TraceLine,\n  TraceTitle,\n} from \"@/registry/default/ui/trace\"\n\ntype ChatMessage = UIMessage<\n  unknown,\n  UIDataTypes,\n  {\n    runCommand: {\n      input: { command: string }\n      output: { stdout: string }\n    }\n  }\n>\n\ntype ToolPart = Extract<\n  ChatMessage[\"parts\"][number],\n  { type: \"tool-runCommand\" }\n>\n\nconst chat = createChat<ChatMessage>()\n  .user(\"Which package managers are installed?\")\n  .assistant(({ writer }) => {\n    writer\n      .tool(\"runCommand\", { input: { command: \"node --version\" } })\n      .sleep(900)\n      .output({ stdout: \"v24.18.0\" })\n    writer\n      .tool(\"runCommand\", { input: { command: \"npm --version\" } })\n      .sleep(900)\n      .output({ stdout: \"11.6.2\" })\n    writer\n      .tool(\"runCommand\", { input: { command: \"pnpm --version\" } })\n      .sleep(900)\n      .error(\"command not found: pnpm\")\n    writer.text(\"Node 24 and npm 11 are installed. pnpm is not.\")\n  })\n\nconst transcript = chat.get()\nconst [question] = chat.get(1)\nconst transport = chat.transport({ delayMs: 20 })\n\nfunction ToolRow({\n  part,\n  streaming,\n  defaultOpen,\n}: {\n  part: ToolPart\n  streaming: boolean\n  defaultOpen?: boolean\n}) {\n  const command = part.input?.command\n\n  if (part.state === \"output-available\" || part.state === \"output-error\") {\n    const failed = part.state === \"output-error\"\n\n    return (\n      <TraceCollapsible defaultOpen={defaultOpen}>\n        <TraceCollapsibleTrigger>\n          <TraceLine status={failed ? \"error\" : undefined}>\n            <TraceIcon>\n              <TerminalIcon />\n            </TraceIcon>\n            <TraceTitle>\n              {failed ? \"Failed to run\" : \"Ran\"} {command}\n            </TraceTitle>\n          </TraceLine>\n        </TraceCollapsibleTrigger>\n        <TraceCollapsibleContent>\n          <CodeBlock size=\"sm\">\n            <CodeBlockContent wrap className=\"max-h-64\">\n              {failed ? part.errorText : part.output.stdout}\n            </CodeBlockContent>\n          </CodeBlock>\n        </TraceCollapsibleContent>\n      </TraceCollapsible>\n    )\n  }\n\n  return (\n    <TraceLine status={streaming ? \"running\" : \"error\"}>\n      <TraceIcon>\n        <TerminalIcon />\n      </TraceIcon>\n      <TraceTitle>\n        {streaming ? \"Running\" : \"Failed to run\"} {command}\n      </TraceTitle>\n    </TraceLine>\n  )\n}\n\nexport function ToolDemo() {\n  const { messages, sendMessage, setMessages, status } = useChat({\n    messages: transcript,\n    transport,\n  })\n  const busy = status === \"submitted\" || status === \"streaming\"\n\n  return (\n    <div className=\"flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm\">\n      {messages.map((message) => {\n        if (message.role === \"user\") {\n          return (\n            <Message key={message.id} align=\"end\">\n              <MessageContent>\n                <Bubble align=\"end\" variant=\"muted\">\n                  <BubbleContent>{getMessageText(message)}</BubbleContent>\n                </Bubble>\n              </MessageContent>\n            </Message>\n          )\n        }\n\n        const streaming = busy && message === messages.at(-1)\n        const tools = message.parts.filter(\n          (part) => part.type === \"tool-runCommand\"\n        )\n        const text = getMessageText(message)\n\n        return (\n          <Message key={message.id}>\n            <MessageContent className=\"gap-4\">\n              {tools.length > 0 && (\n                <Trace>\n                  {tools.map((part) => (\n                    <ToolRow\n                      key={part.toolCallId}\n                      part={part}\n                      streaming={streaming}\n                      defaultOpen={\n                        busy ? undefined : part.state === \"output-error\"\n                      }\n                    />\n                  ))}\n                </Trace>\n              )}\n              {text && <p>{text}</p>}\n            </MessageContent>\n          </Message>\n        )\n      })}\n      {!busy && (\n        <Button\n          variant=\"outline\"\n          size=\"sm\"\n          className=\"mt-auto self-start\"\n          onClick={() => {\n            setMessages([])\n            sendMessage(question)\n          }}\n        >\n          Replay\n        </Button>\n      )}\n    </div>\n  )\n}\n\n",
+      "type": "registry:component",
+      "target": "@components/ai-elements/tool.tsx"
+    }
+  ],
+  "categories": [
+    "AI Elements"
+  ],
+  "type": "registry:block"
+}

@@ -1,6 +1,27 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 
+const AI_ELEMENTS = [
+  "terminal",
+  "tool",
+  "context",
+  "file-tree",
+  "inline-citation",
+  "message",
+  "model-selector",
+  "plan",
+  "prompt-input",
+  "queue",
+  "reasoning",
+  "sources",
+  "stack-trace",
+  "subagent",
+  "suggestion",
+  "task",
+]
+
+const AI_ELEMENTS_DOCS = "https://ui.shadcn.com/docs/ai-elements/base"
+
 const ROOT = path.resolve(import.meta.dirname, "..")
 const NAMESPACE = "@pico"
 const STYLE_DIR = "registry/default"
@@ -104,7 +125,13 @@ const CATALOG = [
       ["message-scroller", "Message Scroller", "A chat scroll container that anchors turns and follows streamed responses."],
       ["questionnaire", "Questionnaire", "A multi-step questionnaire with single-choice, multiple-choice, freeform, and skippable questions."],
       ["trace", "Trace", "The building block for reasoning, tool calls, sources and more."],
+      ["markdown", "Markdown", "Renders streamed markdown with Streamdown and Code Block."],
+      ["ai-helpers", "AI Helpers", "Mock chat helper used by the AI Elements components."],
     ],
+  ],
+  [
+    "AI Elements",
+    AI_ELEMENTS.map((slug) => [`ai-${slug}`, "", ""]),
   ],
   [
     "Misc",
@@ -207,6 +234,133 @@ const EXAMPLE_ITEMS = {
 }
 
 const LOCAL_ITEMS = {
+  markdown: {
+    category: "AI",
+    file: "markdown/markdown.tsx",
+    type: "registry:component",
+    fileType: "registry:component",
+    content: `"use client"
+
+import * as React from "react"
+import { cn } from "cn"
+import {
+  Streamdown,
+  useIsCodeFenceIncomplete,
+  type ExtraProps,
+} from "streamdown"
+
+import { useHighlightedCode } from "@/registry/default/hooks/use-highlighted-code"
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockLine,
+  CodeBlockTitle,
+} from "@/registry/default/ui/code-block"
+
+function MarkdownCodeBlock({
+  code,
+  language,
+}: {
+  code: string
+  language: string
+}) {
+  // True while the closing fence has not arrived yet.
+  const incomplete = useIsCodeFenceIncomplete()
+  const lines = useHighlightedCode(code, language)
+
+  return (
+    <CodeBlock>
+      <CodeBlockHeader>
+        <CodeBlockTitle>{language || "text"}</CodeBlockTitle>
+        <CodeBlockActions>
+          <CodeBlockCopyButton value={code} disabled={incomplete} />
+        </CodeBlockActions>
+      </CodeBlockHeader>
+      <CodeBlockContent lineNumbers>
+        {lines.map((line, index) => (
+          <CodeBlockLine key={index}>{line}</CodeBlockLine>
+        ))}
+      </CodeBlockContent>
+    </CodeBlock>
+  )
+}
+
+function MarkdownCode({
+  node,
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"code"> & ExtraProps) {
+  // Streamdown marks fenced code with data-block. Inline code stays inline.
+  if (!("data-block" in props)) {
+    return (
+      <code
+        className={cn(
+          "rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em]",
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </code>
+    )
+  }
+
+  return (
+    <MarkdownCodeBlock
+      code={typeof children === "string" ? children : ""}
+      language={/language-(\\S+)/.exec(className ?? "")?.[1] ?? ""}
+    />
+  )
+}
+
+// Streamdown memoizes on components, so keep the default stable.
+const DEFAULT_COMPONENTS = { code: MarkdownCode }
+
+function Markdown({
+  className,
+  components = DEFAULT_COMPONENTS,
+  controls = false,
+  ...props
+}: React.ComponentProps<typeof Streamdown>) {
+  return (
+    <Streamdown
+      data-slot="markdown"
+      components={components}
+      controls={controls}
+      className={cn("w-full min-w-0 overflow-hidden", className)}
+      {...props}
+    />
+  )
+}
+
+export { Markdown }
+`,
+    dependencies: ["cn", "streamdown"],
+    registryDependencies: ["use-highlighted-code", "code-block"],
+  },
+  "ai-helpers": {
+    category: "AI",
+    file: "lib/ai.ts",
+    type: "registry:lib",
+    fileType: "registry:lib",
+    content: `import type { UIMessage } from "ai"
+
+export * from "@shadcn/helpers/ai-sdk"
+
+export function getMessageText(message: Pick<UIMessage, "parts">) {
+  return message.parts.reduce(
+    (text, part) => (part.type === "text" ? text + part.text : text),
+    ""
+  )
+}
+`,
+    dependencies: ["@shadcn/helpers", "ai"],
+    registryDependencies: [],
+  },
   "theme-provider": {
     category: "Dark Mode",
     file: "theme-provider.tsx",
@@ -334,6 +488,8 @@ export function ModeToggle() {
   "hello-world": {
     category: "Examples",
     file: "hello-world/hello-world.tsx",
+    type: "registry:block",
+    fileType: "registry:component",
     content: `import { Button } from "@/registry/default/ui/button"
 
 export function HelloWorld() {
@@ -351,6 +507,8 @@ export function HelloWorld() {
   "use-counter": {
     category: "Hooks",
     file: "use-counter.ts",
+    type: "registry:hook",
+    fileType: "registry:hook",
     content: `import * as React from "react"
 
 export function useCounter(initial = 0) {
@@ -473,18 +631,74 @@ async function main() {
 
   for (const [category, entries] of CATALOG) {
     for (const [name, title, description] of entries) {
-      const meta = { name, title, description, category }
+      if (name.startsWith("ai-") && AI_ELEMENTS.includes(name.slice(3))) {
+        const slug = name.slice(3)
+        const res = await fetch(`${AI_ELEMENTS_DOCS}/${slug}.md`)
+        if (!res.ok) {
+          throw new Error(`Failed to fetch AI element ${slug}: ${res.status}`)
+        }
+        const markdown = await res.text()
+        const frontmatter = markdown.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? ""
+        const docTitle = frontmatter.match(/^title:\s*(.+)$/m)?.[1]?.trim() ?? slug
+        const docDescription =
+          frontmatter.match(/^description:\s*(.+)$/m)?.[1]?.trim() ?? ""
+        const code = markdown.match(/```tsx[^\n]*\n([\s\S]*?)```/)?.[1]
+        if (!code) {
+          throw new Error(`No tsx example found for AI element ${slug}`)
+        }
+        const content = code
+          .replaceAll("@/components/ui/", "@/registry/default/ui/")
+          .replaceAll(
+            "@/components/markdown",
+            "@/registry/default/markdown/markdown"
+          )
+          .replaceAll("@/lib/ai", "@/registry/default/lib/ai")
+
+        const relativePath = `${STYLE_DIR}/ai-elements/${slug}.tsx`
+        await mkdir(path.join(ROOT, path.dirname(relativePath)), { recursive: true })
+        await writeFile(path.join(ROOT, relativePath), content)
+
+        const deps = new Set()
+        for (const match of content.matchAll(
+          /@\/registry\/default\/ui\/([a-z0-9-]+)/g
+        )) {
+          deps.add(match[1])
+        }
+        if (content.includes("@/registry/default/markdown/markdown")) {
+          deps.add("markdown")
+        }
+        if (content.includes("@/registry/default/lib/ai")) {
+          deps.add("ai-helpers")
+        }
+
+        items.push({
+          name,
+          type: "registry:block",
+          title: docTitle,
+          description: docDescription,
+          categories: ["AI Elements"],
+          registryDependencies: [...deps].sort().map((dep) => `${NAMESPACE}/${dep}`),
+          files: [
+            {
+              path: relativePath,
+              type: "registry:component",
+              target: `@components/ai-elements/${slug}.tsx`,
+            },
+          ],
+        })
+        emitted.add(name)
+        continue
+      }
 
       if (LOCAL_ITEMS[name]) {
         const local = LOCAL_ITEMS[name]
         const relativePath = `${STYLE_DIR}/${local.file}`
         await mkdir(path.join(ROOT, path.dirname(relativePath)), { recursive: true })
         await writeFile(path.join(ROOT, relativePath), local.content)
-        const fileType =
-          name === "use-counter" ? "registry:hook" : "registry:component"
+        const fileType = local.fileType ?? "registry:component"
         items.push({
           name,
-          type: fileType === "registry:hook" ? "registry:hook" : name === "hello-world" ? "registry:block" : "registry:component",
+          type: local.type ?? "registry:component",
           title,
           description,
           categories: [category],

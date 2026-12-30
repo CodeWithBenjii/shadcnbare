@@ -1264,6 +1264,464 @@
       ]
     },
     {
+      "name": "markdown",
+      "type": "registry:component",
+      "title": "Markdown",
+      "description": "Renders streamed markdown with Streamdown and Code Block.",
+      "categories": [
+        "AI"
+      ],
+      "dependencies": [
+        "cn",
+        "streamdown"
+      ],
+      "registryDependencies": [
+        "@pico/use-highlighted-code",
+        "@pico/code-block"
+      ],
+      "files": [
+        {
+          "path": "registry/default/markdown/markdown.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-helpers",
+      "type": "registry:lib",
+      "title": "AI Helpers",
+      "description": "Mock chat helper used by the AI Elements components.",
+      "categories": [
+        "AI"
+      ],
+      "dependencies": [
+        "@shadcn/helpers",
+        "ai"
+      ],
+      "files": [
+        {
+          "path": "registry/default/lib/ai.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "ai-terminal",
+      "type": "registry:block",
+      "title": "Terminal",
+      "description": "Displays a command the agent runs, with its output as it streams.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/ai-helpers",
+        "@pico/bubble",
+        "@pico/button",
+        "@pico/code-block",
+        "@pico/message",
+        "@pico/trace"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/terminal.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/terminal.tsx"
+        }
+      ],
+      "dependencies": [
+        "@ai-sdk/react",
+        "ai",
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "ai-tool",
+      "type": "registry:block",
+      "title": "Tool",
+      "description": "Displays a tool call the agent makes, from input to output.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/ai-helpers",
+        "@pico/bubble",
+        "@pico/button",
+        "@pico/code-block",
+        "@pico/message",
+        "@pico/trace"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/tool.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/tool.tsx"
+        }
+      ],
+      "dependencies": [
+        "@ai-sdk/react",
+        "ai",
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "ai-context",
+      "type": "registry:block",
+      "title": "Context",
+      "description": "How much of the context window the conversation has used.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/button",
+        "@pico/hover-card",
+        "@pico/progress"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/context.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/context.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-file-tree",
+      "type": "registry:block",
+      "title": "File Tree",
+      "description": "The files the agent changed, as a folder tree.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/button",
+        "@pico/collapsible"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/file-tree.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/file-tree.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "ai-inline-citation",
+      "type": "registry:block",
+      "title": "Inline Citation",
+      "description": "A source in the sentence that opens on hover.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/button",
+        "@pico/hover-card"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/inline-citation.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/inline-citation.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-message",
+      "type": "registry:block",
+      "title": "Message",
+      "description": "One turn. The person's message, and the agent's reply with its actions.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/bubble",
+        "@pico/button",
+        "@pico/markdown",
+        "@pico/message",
+        "@pico/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/message.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/message.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "ai-model-selector",
+      "type": "registry:block",
+      "title": "Model Selector",
+      "description": "Two menus. One picks the model the agent runs, the other picks how hard it thinks.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/dropdown-menu",
+        "@pico/input-group"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/model-selector.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/model-selector.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "ai-plan",
+      "type": "registry:block",
+      "title": "Plan",
+      "description": "Displays the steps the agent plans to take, and how far it has got.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/ai-helpers",
+        "@pico/bubble",
+        "@pico/button",
+        "@pico/message",
+        "@pico/trace"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/plan.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/plan.tsx"
+        }
+      ],
+      "dependencies": [
+        "@ai-sdk/react",
+        "ai",
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "ai-prompt-input",
+      "type": "registry:block",
+      "title": "Prompt Input",
+      "description": "A message field with attachments and a send button.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/attachment",
+        "@pico/dropdown-menu",
+        "@pico/input-group"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/prompt-input.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/prompt-input.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "ai-queue",
+      "type": "registry:block",
+      "title": "Queue",
+      "description": "Displays the agent's todo list, split into what is left and what is done.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/ai-helpers",
+        "@pico/bubble",
+        "@pico/button",
+        "@pico/message",
+        "@pico/trace"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/queue.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/queue.tsx"
+        }
+      ],
+      "dependencies": [
+        "@ai-sdk/react",
+        "ai",
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "ai-reasoning",
+      "type": "registry:block",
+      "title": "Reasoning",
+      "description": "Displays the agent's thinking as it streams.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/ai-helpers",
+        "@pico/bubble",
+        "@pico/button",
+        "@pico/message",
+        "@pico/trace"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/reasoning.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/reasoning.tsx"
+        }
+      ],
+      "dependencies": [
+        "@ai-sdk/react"
+      ]
+    },
+    {
+      "name": "ai-sources",
+      "type": "registry:block",
+      "title": "Sources",
+      "description": "Displays the links the agent used for a reply.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/ai-helpers",
+        "@pico/bubble",
+        "@pico/button",
+        "@pico/message",
+        "@pico/trace"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/sources.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/sources.tsx"
+        }
+      ],
+      "dependencies": [
+        "@ai-sdk/react",
+        "ai",
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "ai-stack-trace",
+      "type": "registry:block",
+      "title": "Stack Trace",
+      "description": "Displays a failed tool call and its stack frames.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/ai-helpers",
+        "@pico/bubble",
+        "@pico/button",
+        "@pico/code-block",
+        "@pico/message",
+        "@pico/trace"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/stack-trace.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/stack-trace.tsx"
+        }
+      ],
+      "dependencies": [
+        "@ai-sdk/react",
+        "ai",
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "ai-subagent",
+      "type": "registry:block",
+      "title": "Subagent",
+      "description": "Displays a subagent run, with its tool calls and result.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/ai-helpers",
+        "@pico/bubble",
+        "@pico/button",
+        "@pico/code-block",
+        "@pico/message",
+        "@pico/trace"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/subagent.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/subagent.tsx"
+        }
+      ],
+      "dependencies": [
+        "@ai-sdk/react",
+        "ai",
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "ai-suggestion",
+      "type": "registry:block",
+      "title": "Suggestion",
+      "description": "A short prompt you can send to the agent in one click.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/bubble",
+        "@pico/button",
+        "@pico/input-group",
+        "@pico/message"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/suggestion.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/suggestion.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "ai-task",
+      "type": "registry:block",
+      "title": "Task",
+      "description": "Displays the steps the agent takes, as it takes them.",
+      "categories": [
+        "AI Elements"
+      ],
+      "registryDependencies": [
+        "@pico/ai-helpers",
+        "@pico/bubble",
+        "@pico/button",
+        "@pico/message",
+        "@pico/trace"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai-elements/task.tsx",
+          "type": "registry:component",
+          "target": "@components/ai-elements/task.tsx"
+        }
+      ],
+      "dependencies": [
+        "@ai-sdk/react",
+        "ai",
+        "lucide-react"
+      ]
+    },
+    {
       "name": "collapsible",
       "type": "registry:ui",
       "title": "Collapsible",
