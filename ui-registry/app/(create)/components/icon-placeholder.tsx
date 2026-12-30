@@ -1,13 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { Check, ChevronRight, Copy, Terminal, CircleHelp, type LucideIcon } from "lucide-react"
+import { Check, ChevronRight, Copy, Terminal, Loader2, CircleHelp, type LucideIcon } from "lucide-react"
 
 const icons:Record<string,LucideIcon>={
   CheckIcon:Check,
   ChevronRightIcon:ChevronRight,
   CopyIcon:Copy,
   TerminalIcon:Terminal,
+  Loader2Icon:Loader2,
 }
 
 // Compatibility adapter for registry components copied from the upstream
