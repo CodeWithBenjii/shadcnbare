@@ -49,7 +49,7 @@ export function NativeComponentPreview({name}:{name:string}) {
     case "separator":return <div className="w-full max-w-md space-y-3"><div>Profile</div><Separator/><div className="text-sm text-muted-foreground">Account settings</div></div>
     case "progress":return <div className="flex w-full max-w-sm flex-col gap-3"><Progress value={progress}><ProgressLabel>Upload progress</ProgressLabel><ProgressValue /></Progress><input type="range" aria-label="Adjust progress" min={0} max={100} value={progress} onChange={e=>setProgress(+e.target.value)} /></div>
     case "tabs":return <Tabs defaultValue="account" className="w-full max-w-md"><TabsList><TabsTrigger value="account">Account</TabsTrigger><TabsTrigger value="password">Password</TabsTrigger></TabsList><TabsContent value="account" className="rounded-lg border border-border p-4">Edit your account information.</TabsContent><TabsContent value="password" className="rounded-lg border border-border p-4">Update your password.</TabsContent></Tabs>
-    case "slider":return <div className="flex w-full max-w-sm flex-col gap-3"><Label>Volume: {progress}%</Label><Slider value={[progress]} onValueChange={(v)=>setProgress(v[0]??0)} /></div>
+    case "slider":return <div className="flex w-full max-w-sm flex-col gap-3"><Label>Volume: {progress}%</Label><Slider value={[progress]} onValueChange={(v)=>setProgress(typeof v === "number" ? v : (v[0] ?? 0))} /></div>
     default:return null
   }
 }
