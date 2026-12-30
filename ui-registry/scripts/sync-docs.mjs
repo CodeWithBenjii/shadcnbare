@@ -17,7 +17,7 @@ const entries=[]
 async function load(url){
   for(let n=0;n<3;n++){
     try{
-      const response=await fetch(url,{headers:{"User-Agent":"pico-docs-sync"},signal:AbortSignal.timeout(30000)})
+      const response=await fetch(url,{headers:{"User-Agent":"pico-docs-sync",...(process.env.GITHUB_TOKEN&&url.startsWith("https://api.github.com/")?{Authorization:`Bearer ${process.env.GITHUB_TOKEN}`}:{})},signal:AbortSignal.timeout(30000)})
       if(!response.ok)throw Error(`${response.status}: ${url}`)
       return response
     }catch(e){if(n===2)throw e;await new Promise(r=>setTimeout(r,350*(n+1)))}
