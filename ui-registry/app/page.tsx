@@ -1,6 +1,7 @@
 import registry from "@/registry.json"
 
-const baseUrl = registry.homepage
+const baseUrl =
+  process.env.NEXT_PUBLIC_REGISTRY_URL ?? registry.homepage
 
 const groups = new Map<string, typeof registry.items>()
 for (const item of registry.items) {
@@ -33,7 +34,7 @@ npx shadcn@latest add @${registry.name}/sidebar`}</code>
       <p className="muted">
         Items declare their own npm and registry dependencies, so adding one
         installs everything it needs. The catalog is available at{" "}
-        <a href="/r/registry.json">/r/registry.json</a>.
+        <a href="r/registry.json">r/registry.json</a>.
       </p>
 
       <h2>Vite setup</h2>
@@ -54,7 +55,7 @@ npx shadcn@latest add @${registry.name}/sidebar`}</code>
           <ul>
             {items.map((item) => (
               <li key={item.name}>
-                <a href={`/r/${item.name}.json`}>
+                <a href={`r/${item.name}.json`}>
                   <code>{item.name}</code>
                 </a>{" "}
                 <span className="muted">
