@@ -1,34 +1,41 @@
-# Pico UI showcase
+# Pico UI registry and component showcase
 
-A statically exported Next.js documentation frontend for the Pico registry. The **components installed from this registry work with vanilla React + Vite**; Next.js is only the documentation site's static build tool.
+A static Next.js documentation frontend deployed to GitHub Pages. The **installable UI components are vanilla React** (React 19, Base UI, Tailwind CSS v4), and do not depend on Next.js at runtime.
 
-## Local development
+## Run locally
 
 ```sh
 cd ui-registry
-npm ci
+npm install
 npm run registry:build
 npm run examples:sync
+npm run docs:sync
 npm run dev
 ```
 
-Open http://localhost:3000. To publish, push to `main`. The GitHub Pages workflow builds the registry, mirrors official shadcn examples and exports the docs.
+View http://localhost:3000. The GitHub Pages workflow runs the sync/build pipeline and exports the site.
 
-## Official shadcn examples
+## Live registry component previews
 
-`npm run examples:sync` mirrors the .tsx example files from:
+Real preview fixtures live in `app/native-component-preview.tsx` and **import components directly from `registry/default/ui/*`**. The Terminal fixture imports `TerminalDemo` directly from `registry/default/ai-elements/terminal.tsx`. Shared styling is supplied by Tailwind v4 and shadcn design tokens in `app/globals.css`.
 
-- `shadcn-ui/ui/apps/v4/registry/bases/base/examples` (Base UI)
-- `shadcn-ui/ui/apps/v4/registry/new-york-v4/examples` (classic variants)
+The available live mounts include Button, Input, Label, Badge, Card, Alert, Switch, Separator, Progress, Tabs, Slider, Textarea, Skeleton, Spinner, Kbd, Table, Avatar, Aspect Ratio, Empty, and AI Terminal.
 
-The script creates `public/examples/index.json` and per-example source text files. These files are build artifacts, **not** runtime API calls. The component docs provide filtering, a source viewer and hosted visual previews when available.
+For components without a compiled preview fixture, the documentation deliberately shows **no misleading mock**. Use the upstream source examples and official usage/API guide until a fixture is added.
 
-**Limitations:** an official hosted iframe is not the same as compiling the source within Pico, and some classic variants only have source previews. Examples are upstream reference code and may require import or dependency changes to work against this registry. The existing Pico demo widgets are separate, simplified illustrations.
+## Official docs and example sources
 
-The upstream code is MIT licensed, copyright © 2023 shadcn. The generated example folder contains a copy of the license. See [upstream repository](https://github.com/shadcn-ui/ui).
+- `npm run docs:sync` mirrors Base UI and AI Elements MDX guides from `shadcn-ui/ui/apps/v4/content/docs` to `public/docs`, including title, description, documented preview names, sections, and API notes.
+- `npm run examples:sync` mirrors official source examples from `shadcn-ui/ui/apps/v4/registry/bases/base/examples` and `.../new-york-v4/examples` to `public/examples`.
+
+Both scripts are build-time tools. GitHub Actions uses the repository's read-only `GITHUB_TOKEN` for public GitHub API requests to avoid anonymous rate limiting. The built static site needs no GitHub API access.
+
+Official examples remain upstream reference code and may need import/dependency adaptation to run in Pico. Existing hosted preview frames cannot be guaranteed to embed in every browser; source code is always available.
+
+Upstream documentation and examples are distributed under the MIT license, copyright © 2023 shadcn: https://github.com/shadcn-ui/ui
 
 ## Hosting
 
 GitHub Pages: https://codewithbenjii.github.io/shadcnbare/
 
-The workflow uses `NEXT_PUBLIC_BASE_PATH=/shadcnbare`. The published registry endpoints remain at `/shadcnbare/r/`.
+The workflow uses `NEXT_PUBLIC_BASE_PATH=/shadcnbare`. Published registry JSON remains under `/shadcnbare/r/`.
