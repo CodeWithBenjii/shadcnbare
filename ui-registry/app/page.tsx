@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import registry from "@/registry.json"
 import { ComponentPreview, hasPreview } from "./component-preview"
+import { NativeComponentPreview, hasNativePreview } from "./native-component-preview"
 import { OfficialExamples } from "./official-examples"
 import { OfficialDocumentation } from "./official-documentation"
 
@@ -58,7 +59,7 @@ export default function DocsPage() {
         {categories.map(category => {
           const found = filtered.filter(i => (i.categories?.[0] ?? "Other") === category)
           if (!found.length) return null
-          return <div className="nav-group" key={category}><span className="nav-heading">{category} <span className="nav-count">{found.length}</span></span>{found.map(i => <button key={i.name} className={selected===i.name ? "nav-link active" : "nav-link"} onClick={()=>choose(i.name)}>{i.title || titleCase(i.name)}{hasPreview(i.name) && <span className="preview-dot" aria-label="Live demo available" />}</button>)}</div>
+          return <div className="nav-group" key={category}><span className="nav-heading">{category} <span className="nav-count">{found.length}</span></span>{found.map(i => <button key={i.name} className={selected===i.name ? "nav-link active" : "nav-link"} onClick={()=>choose(i.name)}>{i.title || titleCase(i.name)}{(hasNativePreview(i.name) || i.name === "ai-terminal") && <span className="preview-dot" aria-label="Live demo available" />}</button>)}</div>
         })}
         {!filtered.length && <p className="nav-empty">No matching components.</p>}
         <div className="sidebar-footer">{items.length} registry items · React 19</div>
@@ -77,10 +78,10 @@ export default function DocsPage() {
           <div className="eyebrow">{item.categories?.[0] ?? "COMPONENTS"} <span>/</span> {item.type}</div>
           <h1>{item.title || titleCase(item.name)}</h1>
           <p className="lead">{item.description || `The ${item.name} item from the Pico registry.`}</p>
-          <div className="meta-row"><span className="meta-chip">{item.type}</span>{hasPreview(item.name) ? <span className="meta-chip live-chip">● Interactive demo</span> : <span className="meta-chip">Manifest only</span>}<a href={source} target="_blank" rel="noreferrer">View source ↗</a></div>
+          <div className="meta-row"><span className="meta-chip">{item.type}</span>{hasNativePreview(item.name) ? <span className="meta-chip live-chip">● Real registry component</span> : item.name === "ai-terminal" ? <span className="meta-chip live-chip">● Interactive trace</span> : <span className="meta-chip">Example reference</span>}<a href={source} target="_blank" rel="noreferrer">View source ↗</a></div>
           {item.name !== "ai-terminal" && <OfficialExamples component={item.name} />}
-          <section className="example-section"><div className="section-top"><h2>{item.name === "ai-terminal" ? "Terminal — interactive trace" : "Local React illustration"}</h2><div className="tab-list"><button className={tab==="preview" ? "tab active":"tab"} onClick={()=>setTab("preview")}>Preview</button><button className={tab==="manifest" ? "tab active":"tab"} onClick={()=>setTab("manifest")}>Registry JSON</button></div></div>
-          {tab==="preview" ? <div className="preview-frame"><div className="preview-surface" key={item.name}><ComponentPreview name={item.name}/></div><div className="preview-caption">{item.name === "ai-terminal" ? "Reconstructed from the Pico Terminal source transcript, including the command trace and Replay interaction. Not a direct mount of the registry component." : hasPreview(item.name) ? "Interactive vanilla React illustration. Styling and behaviour may differ from the installed registry component." : "A dedicated interactive preview has not been implemented for this registry item."}</div></div> : <Code value={manifest(item)} onCopy={()=>copy(manifest(item),"manifest")} copied={copied==="manifest"}/>}
+          <section className="example-section"><div className="section-top"><h2>{hasNativePreview(item.name) ? "Live registry component" : item.name === "ai-terminal" ? "Terminal — interactive trace" : "Reference illustration"}</h2><div className="tab-list"><button className={tab==="preview" ? "tab active":"tab"} onClick={()=>setTab("preview")}>Preview</button><button className={tab==="manifest" ? "tab active":"tab"} onClick={()=>setTab("manifest")}>Registry JSON</button></div></div>
+          {tab==="preview" ? <div className="preview-frame"><div className="preview-surface" key={item.name}>{hasNativePreview(item.name) ? <NativeComponentPreview name={item.name} /> : <ComponentPreview name={item.name}/> }</div><div className="preview-caption">{hasNativePreview(item.name) ? "Actual Pico registry source, rendered with Tailwind v4 and Base UI. These are the same components users install." : item.name === "ai-terminal" ? "Reconstructed from the Pico Terminal source transcript, including the command trace and Replay interaction. Not a direct mount of the registry component." : "Reference illustration only. This item needs a compiled registry fixture before it can be claimed as a real preview."}</div></div> : <Code value={manifest(item)} onCopy={()=>copy(manifest(item),"manifest")} copied={copied==="manifest"}/>}
           </section>
           {item.name === "ai-terminal" && <OfficialExamples component={item.name} />}
           <section><h2>Installation</h2><p>Add this component to a React project configured for the Pico registry.</p><Code value={install} onCopy={()=>copy(install,"install")} copied={copied==="install"}/><details><summary>First time using this registry?</summary><p>Run this command in your React + Vite application before installing items:</p><Code value={register} onCopy={()=>copy(register,"register")} copied={copied==="register"}/></details></section>
