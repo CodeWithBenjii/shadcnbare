@@ -33,6 +33,8 @@ jobs:
 
       - run: npm run registry:build
 
+      - run: npm run examples:sync
+
       - run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /shadcnbare
