@@ -13,8 +13,9 @@ import { Separator } from "@/registry/default/ui/separator"
 import { Progress, ProgressLabel, ProgressValue } from "@/registry/default/ui/progress"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/registry/default/ui/tabs"
 import { Slider } from "@/registry/default/ui/slider"
+import { TerminalDemo } from "@/registry/default/ai-elements/terminal"
 
-const supported=new Set(["button","input","label","badge","card","alert","switch","separator","progress","tabs","slider"])
+const supported=new Set(["ai-terminal","button","input","label","badge","card","alert","switch","separator","progress","tabs","slider"])
 
 export function hasNativePreview(name:string){return supported.has(name)}
 
@@ -25,6 +26,7 @@ export function NativeComponentPreview({name}:{name:string}) {
   const [clicks,setClicks]=React.useState(0)
 
   switch(name){
+    case "ai-terminal":return <TerminalDemo />
     case "button":return <div className="flex w-full max-w-xl flex-col gap-5">
       <div className="flex flex-wrap items-center gap-2">{(["default","secondary","outline","ghost","destructive","link"] as const).map(variant=><Button key={variant} variant={variant} onClick={()=>setClicks(v=>v+1)}>{variant.charAt(0).toUpperCase()+variant.slice(1)}</Button>)}</div>
       <div className="flex flex-wrap items-center gap-2">{(["xs","sm","default","lg","icon"] as const).map(size=><Button key={size} size={size} variant="outline" onClick={()=>setClicks(v=>v+1)}>{size==="icon"?"✦":size}</Button>)}</div>
