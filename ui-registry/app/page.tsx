@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import registry from "@/registry.json"
 import { ComponentPreview, hasPreview } from "./component-preview"
 
-type Item = (typeof registry.items)[number]
+type Item = { name: string; type: string; title?: string; description?: string; categories?: string[]; dependencies?: string[]; registryDependencies?: string[]; files?: { path: string; type: string; target?: string }[] }
 const items: Item[] = registry.items
 const categories = Array.from(new Set(items.map(item => item.categories?.[0] ?? "Other")))
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? ""
