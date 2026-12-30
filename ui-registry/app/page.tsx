@@ -67,7 +67,7 @@ export default function DocsPage() {
       <main className="doc-main">
         {gettingStarted ? <>
           <div className="eyebrow">INTRODUCTION</div><h1>Build with Pico</h1><p className="lead">A browsable shadcn-compatible registry of UI components, hooks and AI elements. Preview interactive examples, inspect registry metadata and install into your own vanilla React application.</p>
-          <div className="info-note">This site uses Next.js for static documentation hosting. Installed components are for React apps; you do not need Next.js to use them. The demos below are simplified React illustrations, not exact mounts of the distributed component sources.</div>
+          <div className="info-note">This site uses Next.js for static documentation hosting. Installed components are for React apps; you do not need Next.js to use them. Components labeled "Real registry component" are imported directly from registry/default/ui. Other examples are source references or reconstructed demonstrations and are explicitly labeled.</div>
           <h2>1. Create a React + Vite app</h2><Code value="npm create vite@latest my-app -- --template react-ts\ncd my-app\nnpm install" onCopy={()=>copy("npm create vite@latest my-app -- --template react-ts\ncd my-app\nnpm install","vite")} copied={copied==="vite"}/>
           <h2>2. Initialize shadcn</h2><Code value="npx shadcn@latest init" onCopy={()=>copy("npx shadcn@latest init","init")} copied={copied==="init"}/>
           <h2>3. Register Pico</h2><Code value={register} onCopy={()=>copy(register,"register")} copied={copied==="register"}/>
