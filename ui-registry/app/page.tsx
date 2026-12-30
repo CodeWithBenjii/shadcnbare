@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import registry from "@/registry.json"
 import { ComponentPreview, hasPreview } from "./component-preview"
+import { OfficialExamples } from "./official-examples"
 
 type Item = { name: string; type: string; title?: string; description?: string; categories?: string[]; dependencies?: string[]; registryDependencies?: string[]; files?: { path: string; type: string; target?: string }[] }
 const items: Item[] = registry.items
@@ -76,7 +77,8 @@ export default function DocsPage() {
           <h1>{item.title || titleCase(item.name)}</h1>
           <p className="lead">{item.description || `The ${item.name} item from the Pico registry.`}</p>
           <div className="meta-row"><span className="meta-chip">{item.type}</span>{hasPreview(item.name) ? <span className="meta-chip live-chip">● Interactive demo</span> : <span className="meta-chip">Manifest only</span>}<a href={source} target="_blank" rel="noreferrer">View source ↗</a></div>
-          <section className="example-section"><div className="section-top"><h2>Example</h2><div className="tab-list"><button className={tab==="preview" ? "tab active":"tab"} onClick={()=>setTab("preview")}>Preview</button><button className={tab==="manifest" ? "tab active":"tab"} onClick={()=>setTab("manifest")}>Registry JSON</button></div></div>
+          <OfficialExamples component={item.name} />
+          <section className="example-section"><div className="section-top"><h2>Local React illustration</h2><div className="tab-list"><button className={tab==="preview" ? "tab active":"tab"} onClick={()=>setTab("preview")}>Preview</button><button className={tab==="manifest" ? "tab active":"tab"} onClick={()=>setTab("manifest")}>Registry JSON</button></div></div>
           {tab==="preview" ? <div className="preview-frame"><div className="preview-surface" key={item.name}><ComponentPreview name={item.name}/></div><div className="preview-caption">{hasPreview(item.name) ? "Interactive vanilla React illustration. Styling and behaviour may differ from the installed registry component." : "A dedicated interactive preview has not been implemented for this registry item."}</div></div> : <Code value={manifest(item)} onCopy={()=>copy(manifest(item),"manifest")} copied={copied==="manifest"}/>}
           </section>
           <section><h2>Installation</h2><p>Add this component to a React project configured for the Pico registry.</p><Code value={install} onCopy={()=>copy(install,"install")} copied={copied==="install"}/><details><summary>First time using this registry?</summary><p>Run this command in your React + Vite application before installing items:</p><Code value={register} onCopy={()=>copy(register,"register")} copied={copied==="register"}/></details></section>
@@ -85,7 +87,7 @@ export default function DocsPage() {
           <div className="end-note">Built for React + Vite · Published using GitHub Pages</div>
         </>}
       </main>
-      <aside className="right-rail"><div className="right-rail-inner"><strong>On this page</strong>{(gettingStarted?["Create a React + Vite app","Initialize shadcn","Register Pico","Install components"]:["Example","Installation","Registry metadata","Source and configuration"]).map(t=><span key={t}>{t}</span>)}<div className="rail-card"><strong>Vanilla React</strong><p>Component consumers can use Vite, React Router or other React tooling. A Next.js runtime is not required.</p></div></div></aside>
+      <aside className="right-rail"><div className="right-rail-inner"><strong>On this page</strong>{(gettingStarted?["Create a React + Vite app","Initialize shadcn","Register Pico","Install components"]:["Official shadcn examples","Local illustration","Installation","Registry metadata","Source and configuration"]).map(t=><span key={t}>{t}</span>)}<div className="rail-card"><strong>Vanilla React</strong><p>Component consumers can use Vite, React Router or other React tooling. A Next.js runtime is not required.</p></div></div></aside>
     </div>
   </div>
 }
